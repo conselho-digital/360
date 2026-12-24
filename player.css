@@ -1,0 +1,43 @@
+[hidden] { display: none !important; }
+.tour { position: relative; overflow: hidden; background: #000; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
+.tour-stage, .tour-flat { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-flat { object-fit: contain; background: #000; z-index: 40; }
+.tour button, .tour a { font: inherit; color: #fff; cursor: pointer; }
+.tour > button, .tour-tools > *, .tour-map-grow { background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 11px; text-decoration: none; }
+.tour-title { position: absolute; top: 10px; left: 10px; z-index: 100; background: rgba(0,0,0,.6); padding: 6px 12px; border-radius: 8px; max-width: 55%; }
+.tour-tools { position: absolute; left: 10px; bottom: 112px; z-index: 100; display: flex; flex-wrap: wrap; gap: 6px; }
+.tour-tools a.tour-whats { background: #1a8d46; border-color: #25d366; }
+.tour-toggle { position: absolute; right: 10px; bottom: 112px; z-index: 100; }
+.tour-carousel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 100; display: flex; gap: 8px; padding: 8px 10px; overflow-x: auto; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+.tour-carousel button { flex: 0 0 120px; background: none; border: 2px solid transparent; border-radius: 8px; padding: 0; overflow: hidden; }
+.tour-carousel button.active { border-color: #4a9eff; }
+.tour-carousel img { display: block; width: 100%; height: 62px; object-fit: cover; }
+.tour-carousel span { display: block; background: rgba(0,0,0,.7); font-size: 12px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-map { position: absolute; top: 10px; right: 10px; z-index: 110; width: 200px; background: rgba(255,255,255,.92); border-radius: 8px; padding: 6px; }
+.tour-map.big { width: min(520px, 90%); }
+.tour-map-inner { position: relative; }
+.tour-map img { display: block; width: 100%; }
+.tour-map .pin { position: absolute; width: 14px; height: 14px; margin: -7px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #555; box-shadow: 0 0 3px #000; }
+.tour-map .pin.active { background: #1673e6; z-index: 2; }
+.cone { position: absolute; left: -17px; top: -17px; width: 44px; height: 44px; border-radius: 50%; pointer-events: none; background: conic-gradient(from -35deg, rgba(22,115,230,.55) 70deg, transparent 0); }
+.tour-map-grow { position: absolute; right: 4px; bottom: 4px; padding: 0 6px !important; }
+.tour-card { position: absolute; z-index: 200; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(340px, 90%); max-height: 80%; overflow: auto; background: #1b1b1b; border-radius: 12px; padding: 16px; box-shadow: 0 8px 30px #000; white-space: pre-line; }
+.tour-card button { float: right; background: none; border: 0; }
+.tour-card img { display: block; clear: both; width: 100%; border-radius: 8px; margin-top: 6px; }
+.tour-card a { color: #6db3ff; }
+.tour.clean .tour-title, .tour.clean .tour-tools, .tour.clean .tour-carousel, .tour.clean .tour-map { display: none; }
+.link { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; cursor: pointer; white-space: nowrap; }
+.link span { background: rgba(0,0,0,.7); padding: 3px 10px; border-radius: 12px; font: 13px system-ui, sans-serif; }
+.link i { font-style: normal; font-size: 22px; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.9); color: #111; box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.link-arrow i { transform: perspective(120px) rotateX(55deg); }
+.link-strip i { width: 150px; height: 44px; border-radius: 6px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.85) 0 8px, rgba(255,255,255,.15) 8px 14px); transform: perspective(140px) rotateX(55deg); }
+.link-button i { display: none; }
+.link-button span { background: #1673e6; padding: 9px 16px; border-radius: 20px; }
+.spot { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 3px solid #fff; background: #1673e6; color: #fff; font: italic bold 18px Georgia, serif; box-shadow: 0 2px 8px #000; cursor: pointer; }
+.spot-photo { width: 58px; height: 58px; background: center / cover; }
+@media (max-width: 600px) {
+  .tour-map { width: 120px; top: 52px; }
+  .tour-carousel button { flex-basis: 96px; }
+}
+html.player, html.player body { margin: 0; height: 100%; background: #000; }
+html.player #tour { width: 100%; height: 100%; }

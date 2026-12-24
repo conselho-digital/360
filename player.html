@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="player">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Pg8Lc4gkWK9oJjOdH1DtU94htceKylwoirkfX/hLys='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passeio virtual</title>
+  <link rel="stylesheet" href="vendor/psv-core.css">
+  <link rel="stylesheet" href="vendor/psv-markers.css">
+  <link rel="stylesheet" href="player.css">
+  <script type="importmap">
+  {"imports": {
+    "three": "./vendor/three.module.min.js",
+    "@photo-sphere-viewer/core": "./vendor/psv-core.js",
+    "@photo-sphere-viewer/markers-plugin": "./vendor/psv-markers.js",
+    "@photo-sphere-viewer/autorotate-plugin": "./vendor/psv-autorotate.js",
+    "@photo-sphere-viewer/gyroscope-plugin": "./vendor/psv-gyroscope.js"
+  }}
+  </script>
+</head>
+<body>
+  <div id="tour"></div>
+  <script type="module" src="js/player-main.js"></script>
+</body>
+</html>

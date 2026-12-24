@@ -54,13 +54,29 @@ export function mountTour(root, tour, url, editor) {
   };
   button('Zoom menos', '−', () => viewer?.zoom(viewer.getZoomLevel() - 15));
   button('Zoom mais', '+', () => viewer?.zoom(viewer.getZoomLevel() + 15));
-  button('Giro automático', '⟳', () => viewer?.getPlugin(AutorotatePlugin).toggle());
-  if (navigator.maxTouchPoints > 0) {
-    button('Giroscópio', '📱', () => {
-      const gyro = viewer?.getPlugin(GyroscopePlugin);
-      if (gyro?.isEnabled()) gyro.stop();
-      else gyro?.start().catch(() => {});
-    });
+  button('Giro automático', '⟳', () => {
+    if (compass) setCompass(false);
+    viewer?.getPlugin(AutorotatePlugin).toggle();
+  });
+  // Compass mode: the view follows the phone as it is moved.
+  let compass = false;
+  const compassButton = navigator.maxTouchPoints > 0
+    && button('Bússola: mover o celular para olhar', '🧭 Bússola', () => setCompass(!compass));
+
+  async function setCompass(on) {
+    const gyro = viewer?.getPlugin(GyroscopePlugin);
+    if (!gyro || !compassButton) return;
+    compass = on;
+    compassButton.classList.toggle('active', on);
+    if (!on) return gyro.stop();
+    try {
+      await gyro.start();
+      if (!compass) gyro.stop(); // switched off while starting
+    } catch {
+      compass = false;
+      compassButton.classList.remove('active');
+      compassButton.textContent = '🧭 Sem sensor';
+    }
   }
   if (root.requestFullscreen) {
     button('Tela cheia', '⛶', () =>
@@ -93,8 +109,10 @@ export function mountTour(root, tour, url, editor) {
     markers.addEventListener('select-marker', ({ marker }) => {
       const { kind, id } = marker.config.data;
       if (editor) return editor.onMarker(kind, id);
-      if (kind === 'link') goto(current.links.find((l) => l.id === id).to);
-      else showCard(current.spots.find((s) => s.id === id));
+      if (kind === 'link') {
+        const link = current.links.find((l) => l.id === id);
+        goto(link.to, link);
+      } else showCard(current.spots.find((s) => s.id === id));
     });
     viewer.addEventListener('click', ({ data }) => {
       if (editor && !data.marker && !data.rightclick) editor.onPlace(data.yaw, data.pitch);
@@ -182,10 +200,11 @@ export function mountTour(root, tour, url, editor) {
     cone.style.transform = `rotate(${viewer.getPosition().yaw + (current.plan.north || 0)}rad)`;
   }
 
-  async function goto(id) {
+  async function goto(id, via) {
     const scene = tour.scenes.find((s) => s.id === id) || tour.scenes[0];
     card.hidden = true;
     if (!scene) return;
+    const from = current;
     current = scene;
     const mine = ++ticket;
     title.textContent = [tour.title, scene.name].filter(Boolean).join(' · ');
@@ -200,9 +219,18 @@ export function mountTour(root, tour, url, editor) {
     }
     if (!viewer) return createViewer(scene);
     markers.clearMarkers();
-    const position = { yaw: scene.yaw ?? viewer.getPosition().yaw, pitch: scene.pitch || 0 };
+    const walking = via && from?.plan?.aligned && scene.plan?.aligned;
+    const position = {
+      yaw: walking ? via.yaw + from.plan.north - scene.plan.north : scene.yaw ?? viewer.getPosition().yaw,
+      pitch: scene.pitch || 0,
+    };
+    // The sensor would override the new direction, so restart it after the move.
+    viewer.getPlugin(GyroscopePlugin).stop();
     await viewer.setPanorama(url(scene.img), { position, transition: true, showLoader: false });
-    if (mine === ticket) { drawMarkers(); updateCone(); }
+    if (mine !== ticket) return;
+    drawMarkers();
+    updateCone();
+    if (compass) setCompass(true);
   }
 
   goto(tour.start);

@@ -358,7 +358,7 @@ var _GyroscopePlugin = class _GyroscopePlugin extends AbstractConfigurablePlugin
     if (this.isEnabled()) {
       e.preventDefault();
       if (this.config.touchmove) {
-        this.state.alphaOffset -= e.position.yaw - this.viewer.getPosition().pitch;
+        this.state.alphaOffset -= e.position.yaw - this.viewer.getPosition().yaw;
       }
     }
   }

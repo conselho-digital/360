@@ -1,102 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gear 360 Converter</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Gear 360 Tour Studio</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#111111">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/psv-core.css">
+  <link rel="stylesheet" href="vendor/psv-markers.css">
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="importmap">
+  {"imports": {
+    "three": "./vendor/three.module.min.js",
+    "@photo-sphere-viewer/core": "./vendor/psv-core.js",
+    "@photo-sphere-viewer/markers-plugin": "./vendor/psv-markers.js",
+    "@photo-sphere-viewer/autorotate-plugin": "./vendor/psv-autorotate.js",
+    "@photo-sphere-viewer/gyroscope-plugin": "./vendor/psv-gyroscope.js"
+  }}
+  </script>
 </head>
 <body>
-  <main>
-    <div id="drop-zone" role="button" tabindex="0"
-         aria-label="Drop zone for Gear 360 JPG files">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="1.5">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      <p>Drop Gear 360 JPG here</p>
-      <label class="browse-btn">
-        Browse
-        <input type="file" id="file-input" accept="image/jpeg,image/jpg"
-               aria-label="Select Gear 360 JPG file">
-      </label>
-    </div>
-
-    <div id="preview-wrap" hidden>
-      <canvas id="preview-canvas" aria-label="Equirectangular preview"></canvas>
-    </div>
-
-    <div id="controls" hidden>
-      <section class="control-group">
-        <h2>Rotation</h2>
-        <label>Yaw <span id="yaw-val">0&deg;</span>
-          <input type="range" id="yaw" min="-180" max="180" value="0" step="0.5">
-        </label>
-        <label>Pitch <span id="pitch-val">0&deg;</span>
-          <input type="range" id="pitch" min="-90" max="90" value="0" step="0.5">
-        </label>
-        <label>Roll <span id="roll-val">0&deg;</span>
-          <input type="range" id="roll" min="-180" max="180" value="0" step="0.5">
-        </label>
-      </section>
-
-      <section class="control-group">
-        <h2>Lens</h2>
-        <label>FOV <span id="fov-val">195&deg;</span>
-          <input type="range" id="fov" min="160" max="220" value="195" step="0.5">
-        </label>
-        <label>X Offset <span id="cx-val">0.000</span>
-          <input type="range" id="cx" min="-0.1" max="0.1" value="0" step="0.001">
-        </label>
-        <label>Y Offset <span id="cy-val">0.000</span>
-          <input type="range" id="cy" min="-0.1" max="0.1" value="0" step="0.001">
-        </label>
-        <label>Distortion k1 <span id="k1-val">0.000</span>
-          <input type="range" id="k1" min="-1" max="1" value="0" step="0.01">
-        </label>
-        <label>Distortion k2 <span id="k2-val">0.000</span>
-          <input type="range" id="k2" min="-0.5" max="0.5" value="0" step="0.005">
-        </label>
-      </section>
-
-      <section class="control-group">
-        <h2>Seam</h2>
-        <label>Back Yaw <span id="yaw-back-val">0°</span>
-          <input type="range" id="yaw_back" min="-30" max="30" value="0" step="0.5">
-        </label>
-        <label>Blend <span id="seam-blend-val">0.000</span>
-          <input type="range" id="seam_blend" min="0" max="0.3" value="0" step="0.005">
-        </label>
-      </section>
-
-      <section class="control-group">
-        <h2>Image</h2>
-        <label>Brightness <span id="brightness-val">0.00</span>
-          <input type="range" id="brightness" min="-1" max="1" value="0" step="0.01">
-        </label>
-        <label>Exposure <span id="exposure-val">0.0</span>
-          <input type="range" id="exposure" min="-3" max="3" value="0" step="0.1">
-        </label>
-      </section>
-
-      <div class="action-row">
-        <button id="change-photo-btn">&#8635; Change Photo</button>
-        <button id="reset-btn">&#8634; Reset Settings</button>
+  <aside>
+    <h1>Tour Studio</h1>
+    <section>
+      <div class="row">
+        <select id="tour-list" aria-label="Meus passeios"></select>
+        <button id="new-tour">Novo</button>
+        <button id="delete-tour" title="Apagar passeio">🗑</button>
       </div>
-      <button id="download-btn">&#8595; Download Full-Res JPG</button>
+      <label>Nome do local <input id="title" placeholder="Restaurante, loja, casa"></label>
+      <label>WhatsApp com DDD e país <input id="whatsapp" inputmode="tel" placeholder="55 11 99999-9999"></label>
+    </section>
+    <section>
+      <h2>1. Fotos</h2>
+      <label>Tipo
+        <select id="kind">
+          <option value="auto">Detectar automaticamente</option>
+          <option value="fisheye">Gear 360 (duas bolas)</option>
+          <option value="pano">360 já pronta</option>
+          <option value="flat">Foto normal</option>
+        </select>
+      </label>
+      <label class="file">Enviar fotos <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <a href="converter.html">Calibrar a emenda da Gear 360</a>
+      <ol id="scenes"></ol>
+    </section>
+    <section>
+      <h2>2. Ligar cômodos</h2>
+      <div class="row wrap" id="add-tools">
+        <button data-tool="arrow">▲ Seta</button>
+        <button data-tool="strip">☰ Faixa</button>
+        <button data-tool="door">🚪 Porta</button>
+        <button data-tool="button">➜ Botão</button>
+        <button data-tool="spot">ⓘ Bolinha</button>
+      </div>
+      <button id="set-view">Salvar esta vista inicial</button>
+    </section>
+    <section>
+      <h2>3. Planta (opcional)</h2>
+      <label class="file">Enviar planta <input id="plan" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="row wrap">
+        <button id="place-pin">📍 Marcar cômodo</button>
+        <button id="set-north">🧭 Ajustar direção</button>
+      </div>
+      <div id="plan-edit" hidden><img id="plan-img" alt="Planta: clique para marcar"></div>
+    </section>
+    <section>
+      <h2>4. Entregar</h2>
+      <button id="preview">▶ Ver como cliente</button>
+      <button id="export" class="primary">⬇ Exportar site (ZIP)</button>
+      <label class="file">Reabrir um ZIP <input id="import" type="file" accept=".zip"></label>
+    </section>
+  </aside>
+  <main>
+    <div id="tour"></div>
+    <div id="empty">
+      <p>Envie suas fotos para começar.</p>
+      <button id="demo" class="primary">Ver demonstração</button>
     </div>
+    <div id="hint" role="status" hidden></div>
   </main>
+  <dialog id="dialog"><form method="dialog"></form></dialog>
 
-  <div id="toast" role="alert" aria-live="polite" hidden></div>
-
-  <script src="converter.js"></script>
+  <script src="js/fisheye.js"></script>
+  <script type="module" src="js/studio.js"></script>
 </body>
 </html>

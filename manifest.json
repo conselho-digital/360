@@ -1,7 +1,7 @@
 {
-  "name": "Gear 360 Converter",
+  "name": "Gear 360 Tour Studio",
   "short_name": "Gear360",
-  "description": "Convert Samsung Gear 360 fisheye photos to equirectangular panoramas",
+  "description": "Crie passeios virtuais com fotos 360",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",

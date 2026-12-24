@@ -1,7 +1,14 @@
 # Plataforma de Passeio Virtual 360
 
 **Data:** 2026-12-24
-**Status:** Proposta, aguardando aprovação
+**Status:** Fase 1 implementada (com bolinhas e planta enviada)
+
+## Decisões (24/12/2026)
+
+- Só o criador usa o estúdio; clientes apenas visitam.
+- Câmera: Samsung Gear 360.
+- Sem domínio: ZIP publicado no site do cliente, via iframe.
+- Por isso: sem login, sem Supabase, sem Vercel por enquanto. Onde o texto abaixo disser o contrário, vale esta seção.
 
 ## 1. Objetivo
 

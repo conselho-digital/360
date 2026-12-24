@@ -195,6 +195,22 @@ async function removeScene(scene) {
   await dropFiles(keys);
 }
 
+// Compass direction on the plan from one pin to a point, 0 = up.
+function bearing(from, to) {
+  const { naturalWidth: w, naturalHeight: h } = $('plan-img');
+  return Math.atan2((to.x - from.x) * w, (from.y - to.y) * h);
+}
+
+// A passage and two pins tell which way each photo faces, unless set by hand.
+function alignPlan() {
+  for (const scene of tour.scenes) {
+    if (!scene.plan || scene.plan.manual) continue;
+    const link = scene.links.find((l) => sceneById(l.to)?.plan);
+    scene.plan.aligned = !!link;
+    if (link) scene.plan.north = bearing(scene.plan, sceneById(link.to).plan) - link.yaw;
+  }
+}
+
 // ─── Tools ────────────────────────────────────────────────────────────────────
 
 function hint(text) {
@@ -284,6 +300,7 @@ async function onPlace(yaw, pitch) {
         to: scene.id, style: link.style, label: '' });
     }
   }
+  alignPlan();
   await save();
   player.refresh();
 }
@@ -304,6 +321,7 @@ async function onMarker(kind, id) {
     if (kind === 'link') Object.assign(item, { to: f.to.value, style: f.style.value, label: f.label.value.trim() });
     else await applySpot(item, f);
   } else return;
+  alignPlan();
   await save();
   player.refresh();
 }
@@ -372,12 +390,13 @@ $('plan-img').onclick = async (e) => {
   const x = (e.clientX - box.left) / box.width;
   const y = (e.clientY - box.top) / box.height;
   if (tool === 'pin') {
-    scene.plan = { x, y, north: scene.plan?.north || 0 };
+    scene.plan = { north: 0, ...scene.plan, x, y };
   } else {
     if (!scene.plan) return hint('Marque o cômodo primeiro');
-    const bearing = Math.atan2((x - scene.plan.x) * box.width, (scene.plan.y - y) * box.height);
-    scene.plan.north = bearing - (player.position?.yaw || 0);
+    scene.plan.north = bearing(scene.plan, { x, y }) - (player.position?.yaw || 0);
+    scene.plan.manual = scene.plan.aligned = true;
   }
+  alignPlan();
   setTool(null);
   await save();
   player.refresh();
